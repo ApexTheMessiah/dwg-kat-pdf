@@ -26,7 +26,8 @@ NEAR = 60                     # an outlet this close outside a room's wall is na
 EXTRA_OUTLET_BLOCKS = {"planlanan data"}   # PD (proje dışı) outlet also counts
 AP_BLOCK = "access point"
 # "... - ZEMİN  KAT", "... - 1.KAT", "ZEMİN KAT", "1. KAT PLANI", "ZEMİN KAT KAT PLANI"
-FLOOR_TITLE = re.compile(r"(\S+\s*KAT)(?:\s+KAT)?(?:\s+PLANI)?\s*$")
+# "... LİSESİ-3.KAT": the school name glued on with a dash is not part of the floor name
+FLOOR_TITLE = re.compile(r"(?:\S*[-–])?(\S+\s*KAT)(?:\s+KAT)?(?:\s+PLANI)?\s*$")
 # A-40, AP-02, PD (proje dışı, has no number); PDF text glues labels to their neighbours ("ODASIAP-02")
 # Some drawings write "A - 12"; with the spaces the letter must start a word ("BLOK - 1" is not a label).
 # A cabinet is a letter, or a floor digit and a letter ("2A - 24").
@@ -741,7 +742,8 @@ def _selftest():
     assert cabinets(Counter({"B": 1, "1A": 2, "AP": 1, "A": 3})) == ["A", "1A", "B"]
     assert sorted(["2. KAT", "ZEMİN", "1. KAT", "BODRUM"], key=floor_order) == ["BODRUM", "ZEMİN", "1. KAT", "2. KAT"]
     titles = {"ÖRNEK ORTAOKULU- ZEMİN KAT KAT PLANI": "ZEMİN KAT", "OKUL - ZEMİN  KAT": "ZEMİN  KAT",
-              "OKUL - 1.KAT": "1.KAT", "3. KAT PLANI": "3. KAT", "ZEMİN KAT PLANI": "ZEMİN KAT"}
+              "OKUL - 1.KAT": "1.KAT", "3. KAT PLANI": "3. KAT", "ZEMİN KAT PLANI": "ZEMİN KAT",
+              "ÖRNEK LİSESİ-3.KAT": "3.KAT", "ÖRNEK LİSESİ-BODRUM KAT": "BODRUM KAT", "ASMA-KAT": "ASMA-KAT"}
     for s, want in titles.items():
         assert FLOOR_TITLE.search(s).group(1) == want, s
     assert not FLOOR_TITLE.search("KAT SAYISI:")
